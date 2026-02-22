@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="UPnP Tools - Network device management dashboard for discovering and managing UPnP port forwarding rules.">
+    <title>UPnP Tools — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ range(1, 99999) | random }}">
+
+</head>
+
+<body>
+
+    <!-- Background grid pattern -->
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Mobile nav overlay -->
+    <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+
+    <div class="app-shell">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main Navigation">
+            <div class="sidebar-inner">
+
+                <!-- Brand -->
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                            <rect x="1" y="1" width="26" height="26" rx="6" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="14" cy="14" r="4" fill="currentColor" />
+                            <line x1="14" y1="5" x2="14" y2="10" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="14" y1="18" x2="14" y2="23" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="5" y1="14" x2="10" y2="14" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="18" y1="14" x2="23" y2="14" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">UPnP<em>Tools</em></span>
+                        <span class="brand-tag">Network Dashboard</span>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="nav-menu" aria-label="Views">
+                    <a href="#" class="nav-item active" id="nav-dashboard" aria-current="page">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                            </svg>
+                        </span>
+                        <span class="nav-label">Dashboard</span>
+                        <span class="nav-indicator" aria-hidden="true"></span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-igd" style="display: none;" aria-hidden="true">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="6" width="20" height="12" rx="2" />
+                                <line x1="6" y1="12" x2="18" y2="12" />
+                                <circle cx="6" cy="12" r="1.5" fill="currentColor" />
+                                <circle cx="18" cy="12" r="1.5" fill="currentColor" />
+                                <path d="M12 6V4M12 20v-2" />
+                            </svg>
+                        </span>
+                        <span class="nav-label">Port Manager</span>
+                        <span class="nav-indicator" aria-hidden="true"></span>
+                    </a>
+                </nav>
+
+                <!-- Sidebar Footer: Scan + Shutdown -->
+                <div class="sidebar-footer">
+                    <div class="status-row">
+                        <div class="pulse-dot" id="scan-indicator" aria-hidden="true"></div>
+                        <span class="status-text" id="status-text">Ready</span>
+                    </div>
+                    <button id="btn-scan" class="btn-scan" aria-label="Scan local network for UPnP devices">
+                        <svg class="btn-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m21 21-4.35-4.35" />
+                        </svg>
+                        <span class="btn-text">Scan Network</span>
+                    </button>
+                    <button id="btn-shutdown" class="btn-shutdown" data-shutdown
+                        onclick="console.log('Shutdown clicked'); if(typeof handleShutdown==='function') handleShutdown();"
+                        aria-label="Stop service and close application">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18.36 6.64A9 9 0 1 1 5.64 5.64" />
+                            <line x1="12" y1="2" x2="12" y2="12" />
+                        </svg>
+                        <span>Stop Service</span>
+                    </button>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- ===== MAIN ===== -->
+        <main class="main" id="main-content">
+
+            <!-- Top bar (mobile) -->
+            <header class="topbar" role="banner">
+                <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false"
+                    aria-controls="sidebar">
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="topbar-title">
+                    <h1 id="page-title">Network Devices</h1>
+                    <p class="topbar-sub" id="page-subtitle">Discover and manage UPnP devices on your local network.</p>
+                </div>
+                <div class="topbar-status" aria-live="polite">
+                    <div class="pulse-dot" id="scan-indicator-top" aria-hidden="true"></div>
+                    <span id="status-text-top">Ready</span>
+                </div>
+            </header>
+
+            <!-- ===== DASHBOARD VIEW ===== -->
+            <section id="view-dashboard" class="view active" aria-label="Network Devices Dashboard">
+                <div class="view-header">
+                    <div>
+                        <h2>Network Devices</h2>
+                        <p>Discover and manage UPnP devices on your local network.</p>
+                    </div>
+                    <button id="btn-scan-inline" class="btn btn-primary btn-sm" aria-label="Scan local network">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m21 21-4.35-4.35" />
+                        </svg>
+                        Scan
+                    </button>
+                </div>
+
+                <div class="device-grid" id="device-grid" role="list" aria-label="Discovered devices">
+                    <div class="empty-state" role="listitem">
+                        <div class="empty-icon" aria-hidden="true">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M8 12h8M12 8v8" />
+                            </svg>
+                        </div>
+                        <h3>No devices found</h3>
+                        <p>Click <strong>Scan Network</strong> to discover UPnP devices on your local network.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== IGD MANAGER VIEW ===== -->
+            <section id="view-igd" class="view" aria-label="Port Manager" aria-hidden="true">
+                <div class="view-header">
+                    <div>
+                        <h2>Port Manager</h2>
+                        <p>Manage router port forwarding rules via IGD.</p>
+                    </div>
+                    <button id="btn-refresh-igd" class="btn btn-ghost btn-sm" aria-label="Refresh port mappings">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                            <path d="M21 3v5h-5" />
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                            <path d="M3 21v-5h5" />
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- IGD Info Strip -->
+                <div class="info-strip glass-card" role="region" aria-label="Router Information">
+                    <div class="info-strip-item">
+                        <span class="info-label">External IP</span>
+                        <span class="info-value mono" id="igd-ext-ip">—</span>
+                    </div>
+                    <div class="info-strip-divider" aria-hidden="true"></div>
+                    <div class="info-strip-item">
+                        <span class="info-label">Device</span>
+                        <span class="info-value" id="igd-name">—</span>
+                    </div>
+                    <div class="info-strip-badge">
+                        <span class="badge badge-active">
+                            <span class="badge-dot" aria-hidden="true"></span>
+                            IGD Connected
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Two-column layout on desktop -->
+                <div class="igd-layout">
+
+                    <!-- Add Mapping Form -->
+                    <div class="glass-card form-card" role="form" aria-label="Add Port Mapping">
+                        <h3 class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="16" />
+                                <line x1="8" y1="12" x2="16" y2="12" />
+                            </svg>
+                            Add Port Mapping
+                        </h3>
+                        <form id="form-add-mapping" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="map-desc">Description</label>
+                                    <input type="text" id="map-desc" placeholder="e.g., Minecraft Server" required
+                                        autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label for="map-protocol">Protocol</label>
+                                    <select id="map-protocol">
+                                        <option value="TCP">TCP</option>
+                                        <option value="UDP">UDP</option>
+                                        <option value="TCP,UDP">Both (Non-standard)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="map-ext-port">External Port</label>
+                                    <input type="number" id="map-ext-port" placeholder="25565" min="1" max="65535"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="map-int-port">Internal Port</label>
+                                    <input type="number" id="map-int-port" placeholder="25565" min="1" max="65535"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="map-ip">
+                                    Internal IP Address
+                                    <a href="#" id="btn-my-ip" class="label-action"
+                                        aria-label="Fill in my local IP address">Use My IP</a>
+                                </label>
+                                <input type="text" id="map-ip" placeholder="192.168.1.100" required autocomplete="off">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block" id="btn-add-rule">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                                Add Rule
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Mappings Table -->
+                    <div class="glass-card table-card">
+                        <h3 class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <path d="M3 3h18v4H3zM3 11h18v2H3zM3 17h18v4H3z" />
+                            </svg>
+                            Current Port Forwarding Rules
+                        </h3>
+                        <div class="table-wrapper" role="region" aria-label="Port Forwarding Rules" tabindex="0">
+                            <table id="table-mappings" aria-label="Active port mappings">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Proto</th>
+                                        <th scope="col">Ext. Port</th>
+                                        <th scope="col">Internal Target</th>
+                                        <th scope="col">Lease</th>
+                                        <th scope="col"><span class="sr-only">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-mappings">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div><!-- end .igd-layout -->
+            </section>
+
+        </main><!-- end .main -->
+    </div><!-- end .app-shell -->
+
+    <!-- ===== DEVICE DETAIL MODAL ===== -->
+    <div id="device-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+        aria-hidden="true">
+        <div class="modal-box" role="document">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <h3 id="modal-title">Device Details</h3>
+                </div>
+                <button id="btn-close-modal" class="btn-icon-round" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-content">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHUTDOWN OVERLAY ===== -->
+    <div id="shutdown-overlay" class="shutdown-overlay" aria-hidden="true">
+        <div class="shutdown-content">
+            <div class="shutdown-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18.36 6.64A9 9 0 1 1 5.64 5.64"></path>
+                    <line x1="12" y1="2" x2="12" y2="12"></line>
+                </svg>
+            </div>
+            <h1>Service Standby</h1>
+            <p>The UPnP Tools service has been safely stopped.</p>
+            <p class="sub-text">You can now close this browser tab.</p>
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+
+    <div id="toast-container" class="toast-container" role="alert" aria-live="assertive" aria-atomic="false"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v={{ range(1, 99999) | random }}"></script>
+</body>
+
+</html>
