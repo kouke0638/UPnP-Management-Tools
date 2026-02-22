@@ -11,6 +11,7 @@
 
 [Features](#features) · [How It Works](#how-it-works) · [Getting Started](#getting-started) · [API Reference](#api-reference) · [Building](#building-a-standalone-executable) · [Troubleshooting
 ](#troubleshooting)
+</div>
 
 ---
 
